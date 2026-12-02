@@ -30,6 +30,23 @@ function lookup(config) {
   return key === undefined ? undefined : data.gets[key];
 }
 
+// ponytail: keyword routing to the recorded answers, so the suggestions (PT and EN) and free questions typed at a
+// stand land on the right scene. A question about nothing recorded gets the assistant's own "unknown" answer.
+const ROUTES = [
+  [/celular|phone/i, 'Posso comprar um celular de 900?'],
+  [/notebook|laptop|parcel|\d+\s*x|cart[ãa]o|card/i, 'Posso comprar um notebook de 4000 em 10x no cartão?'],
+  [/por dia|per day|gastar hoje/i, 'Quanto posso gastar por dia?'],
+  [/negativ/i, 'Por que meu saldo fica negativo?'],
+  [/comprometid|destino|committed/i, 'Quanto já está comprometido?'],
+  [/renda|sal[áa]rio|payday|income/i, 'Quando cai minha próxima renda?'],
+  [/demais|too much|gastando/i, 'Estou gastando demais?'],
+  [/m[ée]todo|method/i, 'Qual método combina comigo?'],
+  [/juntar|guardar|economizar|meta|save/i, 'Quero juntar 3000 em 12 meses'],
+  [/revis|review/i, 'O que preciso revisar?'],
+];
+export const recordedQuestion = (asked) =>
+  (ROUTES.find(([pattern]) => pattern.test(asked)) || [null, 'Qual ação devo comprar na bolsa?'])[1];
+
 export default function demoAdapter(config) {
   const method = (config.method || 'get').toLowerCase();
   const path = stripBase(config.url || '').split('?')[0];
@@ -43,7 +60,7 @@ export default function demoAdapter(config) {
   }
   if (method === 'post' && path === '/future/ask') {
     const asked = JSON.parse(config.data || '{}').question || '';
-    return reply(config, 200, data.asks[asked] || data.asks['Qual ação devo comprar na bolsa?']);
+    return reply(config, 200, data.asks[asked] || data.asks[recordedQuestion(asked)]);
   }
   if (method === 'post' && path === '/insights/reports') {
     const { months, language } = JSON.parse(config.data || '{}');
