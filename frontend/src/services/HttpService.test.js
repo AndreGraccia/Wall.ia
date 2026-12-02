@@ -11,7 +11,7 @@ beforeEach(() => {
   sessionStorage.setItem('user', JSON.stringify({ token: 'a.b.c' }));
   assign = jest.fn();
   delete window.location;
-  window.location = { pathname: '/future', search: '?horizon=60', assign };
+  window.location = { origin: 'http://localhost', pathname: '/future', search: '?horizon=60', assign };
 });
 
 test('an expired session ends it and goes to login keeping the way back', async () => {
@@ -37,4 +37,28 @@ test('only internal paths are accepted as the way back', () => {
   expect(safeReturnPath('https://evil.example')).toBe('/');
   expect(safeReturnPath('/login')).toBe('/');
   expect(safeReturnPath(null)).toBe('/');
+});
+
+test('paths a browser would read as another site are refused', () => {
+  [
+    '/\\evil.example',
+    '/\\/evil.example',
+    '\\/evil.example',
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/ /evil.example',
+    '/%5Cevil.example',
+    '/%5c/evil.example',
+    // eslint-disable-next-line no-script-url -- the attack being refused
+    'javascript:alert(1)',
+    'https://evil.example/dashboard',
+    'http://localhost.evil.example/',
+    '',
+  ].forEach((from) => expect(safeReturnPath(from)).toBe('/'));
+});
+
+test('a valid internal path keeps its query and hash', () => {
+  expect(safeReturnPath('/transactions?wallet=3&page=2')).toBe('/transactions?wallet=3&page=2');
+  expect(safeReturnPath('/insights#reference-1')).toBe('/insights#reference-1');
+  expect(safeReturnPath('/login?from=/future')).toBe('/');
 });
