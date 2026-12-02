@@ -21,7 +21,10 @@
     ]
   },
   "jest": {
-    "globalSetup": "<rootDir>/src/testTimezone.js"
+    "globalSetup": "<rootDir>/src/testTimezone.js",
+    "moduleNameMapper": {
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
+    }
   },
   "babel": {
     "presets": [
@@ -54,7 +57,7 @@
     "react-dom": "^18.2.0",
     "react-helmet-async": "^1.3.0",
     "react-i18next": "^17.0.14",
-    "react-router-dom": "^6.30.6",
+    "react-router-dom": "^7.18.7",
     "react-scripts": "^5.0.1"
   },
   "devDependencies": {
